@@ -1,12 +1,23 @@
 # Trellis Product Roadmap
 
-> Current forecast added 8 November 2026 in Section 9. Sections 1–8 preserve the October planning baseline. Use the current Sprint 2 plan and BACKLOG.md for active work. The separately named Product Backlog v0.1 is absent from this repository snapshot.
+> Current forecast: 19 December 2026, below. Sections 1–8 and the 8 November forecast preserve historical planning. The handoff and backlog record active scope. The separately named Product Backlog v0.1 is absent from this repository snapshot.
 
 **Version:** 0.1  
 **Date:** 24 October 2026 (Asia/Riyadh)  
 **Status:** Planning baseline agreed in principle; Sprint commitments and Product Owner release acceptance pending  
 **Owner:** Scrum Master / sole developer; Product Owner retains business-priority and acceptance authority  
 **Source of truth:** BRD v1.1, SRS v1.1, Architecture v0.2 and Product Backlog v0.1
+
+## Current release forecast — 19 December 2026
+
+- Target: 31 December 2026; 12 calendar days remain. The MVP is unfinished and the deadline is at risk. No measured velocity or reconfirmed capacity supports a guaranteed delivery date.
+- User-agreed sequence: 1 Identity/Instagram connection; 2 Analytics; 3 Overview metrics; 4 manual Planner; 5 AI Chat; 6 Profile audit; 7 Hot Topics; 8 Competitors; 9 genuine Overview opportunities.
+- Sprints 1–5 have working baselines, with verification limits and carryover retained. Chat is experimental; its free-only integration does not establish reliable advice.
+- Sprint 6 is active: profile retrieval/storage and Angular snapshot code exist; runtime verification and actual audit findings/recommendations remain. The earlier 27 November target has elapsed.
+- Sprints 7–9 remain: source-backed topics, verified competitor data/comparisons and genuine account-based opportunity suggestions. Layouts and fictional examples are not delivery evidence.
+- Finish minimum working behavior, then an integrated creator walkthrough and necessary failure/ownership/persistence checks. Do not use the historical date windows below as current commitments.
+- Publishing and scheduling remain disabled by explicit user decision. Paid AI use and paid fallbacks are not authorized. Output polish, feedback, chart refinements and performance optimization remain deferred.
+- Evidence for this forecast: local source review and earlier recorded user checks, not a fresh end-to-end run or new acceptance result. See PROJECT_HANDOFF.md and BACKLOG.md for details. No percentage-complete estimate is justified by counting unequal feature sprints.
 
 ## 1. Release intent and governing decisions
 
@@ -103,7 +114,7 @@ At the end of each sprint capture: hours available/spent, completed accepted sto
 
 **Historical next action:** The original October plan directed Sprint 0 discovery. The active next action is Sprint 2 capability verification under Trellis_Sprint_2_Plan_v0_1.md. The Sprint 0 plan is retained in Archive/.
 
-## 9. Release forecast updated 8 November 2026
+## 9. Historical release forecast — 8 November 2026
 
 The December 31 milestone remains an integrated, demonstrable MVP. There are 53 days from November 8 to December 31, approximately 7.6 weeks. At the earlier planning assumption of 10–20 hours per week, that provides roughly 76–151 gross hours. Availability has not been reconfirmed and actual delivery throughput has not been logged, so this range is a capacity scenario rather than a completion estimate. Reserving 25 percent for integration, testing, interruptions, and fixes would leave roughly 57–114 hours for planned feature work.
 

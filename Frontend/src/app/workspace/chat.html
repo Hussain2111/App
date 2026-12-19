@@ -4,29 +4,31 @@
     <h1>A little help with your next move.</h1>
     <p>Think through an idea, ask a question, or find a starting point.</p>
   </div>
-  <span class="badge">AI provider not connected</span>
+  <span class="badge">{{ includeInstagram ? 'Instagram post sample' : 'General chat' }}</span>
 </div>
 <section class="panel chat-layout">
   <aside class="conversation-list">
-    <button class="primary" (click)="newChat()">+ New conversation</button>
+    <button class="primary" (click)="newChat()" [disabled]="sending()">+ New conversation</button>
     <p class="eyebrow" style="margin-top: 24px">Conversations</p>
     @for (conversation of conversations; track conversation.id) {
       <div class="actions" style="gap: 4px; flex-wrap: nowrap">
         <button
           [style.background]="active === conversation.id ? '#edf2e9' : 'white'"
           (click)="active = conversation.id"
+          [disabled]="sending()"
         >
           {{ conversation.title }}</button
         ><button
           style="width: auto"
           [attr.aria-label]="'Delete ' + conversation.title"
           (click)="deleteChat(conversation.id)"
+          [disabled]="sending()"
         >
           ×
         </button>
       </div>
     }
-    <small>Each conversation keeps its own context. Messages reset on reload.</small>
+    <small>Conversations are saved to your account after each reply.</small>
   </aside>
   <div class="chat-main">
     <div class="messages" role="log" aria-live="polite">
@@ -34,7 +36,7 @@
         <div class="empty" style="min-height: 300px">
           <span class="brand-mark" aria-hidden="true">t</span>
           <h2>What are you working on?</h2>
-          <p>Start with an idea or question. Account facts require verified sources.</p>
+          <p>Start with an idea or question. Enable Instagram posts for account-specific help.</p>
           <button (click)="input = 'Help me outline a skincare carousel'">
             Help me outline a carousel
           </button>
@@ -42,11 +44,48 @@
       }
       @for (message of current.messages; track $index) {
         <div class="message" [class.user]="message.role === 'user'">
-          <small>{{ message.role === 'user' ? 'You' : 'Trellis · Demo response' }}</small>
-          <div>{{ message.text }}</div>
+          <small>{{ message.role === 'user' ? 'You' : 'Trellis' }}</small>
+          <div style="white-space: pre-wrap">{{ message.text }}</div>
         </div>
       }
+      @if (sending()) {
+        <p role="status">
+          {{
+            includeInstagram
+              ? 'Loading Instagram posts and preparing a reply…'
+              : 'Trellis is replying…'
+          }}
+        </p>
+      }
     </div>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
+    @if (loading()) {
+      <p role="status">Loading your conversations…</p>
+    }
+    @if (loadFailed()) {
+      <button (click)="loadConversations()" [disabled]="loading()">
+        Retry loading conversations
+      </button>
+    }
+    <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px">
+      <input
+        type="checkbox"
+        [(ngModel)]="includeInstagram"
+        [disabled]="sending()"
+        style="width: auto"
+      />
+      Include Instagram posts
+    </label>
+    @if (includeInstagram) {
+      <p>
+        <small
+          >Sends captions and available lifetime metrics for up to 10 recent posts to the AI. This
+          is a sample, not your full history. Images and videos are not sent.</small
+        >
+      </p>
+    }
     <form class="chat-compose" (ngSubmit)="send()">
       <label for="chat-input" class="sr-only">Message</label
       ><textarea
@@ -56,8 +95,19 @@
         placeholder="Ask Trellis something..."
         autocomplete="off"
         rows="6"
-      ></textarea><button class="primary" type="submit" [disabled]="!input.trim()">Send ↑</button>
+        [disabled]="sending()"
+      ></textarea
+      ><button
+        class="primary"
+        type="submit"
+        [disabled]="sending() || loading() || loadFailed() || !input.trim()"
+      >
+        {{ sending() ? 'Sending…' : 'Send ↑' }}
+      </button>
     </form>
-    <small>Preview only · No AI request is sent · No cross-chat memory is enabled</small>
+    <small
+      >Replies use recent messages in this conversation. Instagram posts are included only when
+      enabled.</small
+    >
   </div>
 </section>

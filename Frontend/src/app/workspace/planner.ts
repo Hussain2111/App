@@ -1,12 +1,20 @@
-import { Component, signal, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, signal, ViewChild, ElementRef, OnDestroy, OnInit, DestroyRef, ChangeDetectorRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { map, switchMap, finalize, Subscription } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 interface DraftMedia {
-  file: File;
+  id?: number;
+  file?: File;
+  name: string;
+  content_type: string;
   url: string;
 }
 interface PlannerDraft {
+  id?: number;
   hook: string;
   caption: string;
   cta: string;
@@ -16,56 +24,61 @@ interface PlannerDraft {
   media: DraftMedia[];
 }
 
+type DraftResponse = PlannerDraft & {
+  id: number;
+};
+
 @Component({
   selector: 'app-planner',
   imports: [RouterLink, FormsModule],
   templateUrl: './planner.html',
-  styles: `.planner-layout { display: grid; gap: 24px; }
-.planner-layout > .panel { margin: 0; }
-.calendar-toolbar, .dialog-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-.calendar-toolbar h2, .dialog-heading h2 { margin: 0; }
-.month-arrow { width: 42px; height: 42px; padding: 10px; }
-.month-arrow svg { width: 18px; height: 18px; }
-.calendar button.today { background: #eef3e6; }
-.calendar button.today .day-number { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
-.today-label, .draft-label { font-size: 11px; color: var(--green); margin-top: 6px; }
-.selected-date { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
-.draft-dialog { position: fixed; inset: 0; margin: auto; width: min(520px, calc(100vw - 32px)); max-height: 80dvh; overflow-y: auto; padding: 20px; border: 1px solid var(--line); border-radius: 12px; color: #293b32; background: white; box-sizing: border-box; font-size: 14px; box-shadow: 0 12px 40px rgb(20 35 28 / 16%); }
-.draft-dialog h2 { font-size: 20px; }
-.draft-dialog label { margin: 12px 0 5px; font-size: 13px; }
-.draft-dialog input, .draft-dialog select, .draft-dialog textarea { padding: 8px 10px; font-size: 14px; margin-bottom: 0; }
-.draft-dialog textarea { min-height: 80px; height: 80px; }
-.draft-dialog p.muted { font-size: 12px; line-height: 1.4; margin: 6px 0 12px; }
-.draft-dialog button { padding: 8px 12px; font-size: 13px; }
-.draft-dialog::backdrop { background: rgb(20 35 28 / 28%); }
-.dialog-heading { align-items: flex-start; margin-bottom: 12px; }
-.dialog-heading p { margin: 8px 0 0; color: var(--muted); }
-.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 16px; }
-.upload-list { list-style: none; margin: 12px 0; padding: 0; }
-.upload-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.upload-list li span { overflow-wrap: anywhere; min-width: 0; }
-.upload-list button { padding: 6px 10px; font-size: 12px; }
-.media-preview { background: #f3f5ee; border-radius: 8px; overflow: hidden; text-align: center; }
-.media-preview img, .media-preview video { display: block; width: 100%; max-height: 360px; object-fit: contain; }
-.preview-navigation { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
-.draft-copy p { white-space: pre-wrap; overflow-wrap: anywhere; }
-@media (max-width: 480px) { .draft-dialog { padding: 18px; } .calendar button { padding: 8px 4px; } }
-`,
+  styleUrl: './planner.css',
 })
-export class Planner implements OnDestroy {
+export class Planner implements OnInit, OnDestroy {
+  private http = inject(HttpClient);
+  private changeDetector = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
+  saving = signal(false);
+
   private today = new Date();
   draft: PlannerDraft = this.emptyDraft(this.localDate(this.today));
-  savedDrafts = signal<PlannerDraft[]>([]);
-  step = signal<'edit' | 'preview'>('edit');
+  savedDrafts = signal<Pick<DraftResponse, 'id' | 'date'>[]>([]);
+  calendarLoading = signal(false);
+  calendarError = signal('');
+  private calendarRequest?: Subscription;
+  step = signal<'view' | 'edit' | 'preview'>('edit');
   uploadError = signal('');
   previewIndex = signal(0);
   message = signal('');
   private mediaURLs = new Set<string>();
+  private originalDraft = "";
   @ViewChild('draftDialog') draftDialog!: ElementRef<HTMLDialogElement>;
 
   selected = this.today.getDate();
   week = false;
   month = new Date(this.today.getFullYear(), this.today.getMonth(), 1);
+  ngOnInit() {
+    this.loadCalendarDrafts();
+  }
+  loadCalendarDrafts() {
+    this.calendarRequest?.unsubscribe();
+    this.savedDrafts.set([]);
+    this.calendarLoading.set(true);
+    this.calendarError.set('');
+    const month = this.localDate(this.month).slice(0, 7);
+    this.calendarRequest = this.http.get<Pick<DraftResponse, 'id' | 'date'>[]>('/api/drafts/calendar', {
+      params: { month },
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (drafts) => {
+        this.savedDrafts.set(drafts);
+        this.calendarLoading.set(false);
+      },
+      error: () => {
+        this.calendarError.set('Unable to load saved draft markers. Please try again.');
+        this.calendarLoading.set(false);
+      },
+    });
+  }
   get monthLabel() {
     return this.month.toLocaleDateString('en', { month: 'long', year: 'numeric' });
   }
@@ -77,7 +90,8 @@ export class Planner implements OnDestroy {
   }
   get blanks() {
     const firstDay = this.week ? this.visibleDays[0] : 1;
-    const offset = (new Date(this.month.getFullYear(), this.month.getMonth(), firstDay).getDay() + 6) % 7;
+    const offset =
+      (new Date(this.month.getFullYear(), this.month.getMonth(), firstDay).getDay() + 6) % 7;
     return Array.from({ length: offset }, (_, i) => i);
   }
   get visibleDays() {
@@ -96,22 +110,35 @@ export class Planner implements OnDestroy {
     return this.localDate(new Date(this.month.getFullYear(), this.month.getMonth(), this.selected));
   }
   get selectedDateLabel() {
-    return new Date(this.month.getFullYear(), this.month.getMonth(), this.selected)
-      .toLocaleDateString('en', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+    return new Date(
+      this.month.getFullYear(),
+      this.month.getMonth(),
+      this.selected,
+    ).toLocaleDateString('en', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
   }
   isToday(day: number) {
     const today = new Date();
-    return day === today.getDate() && this.month.getMonth() === today.getMonth()
-      && this.month.getFullYear() === today.getFullYear();
+    return (
+      day === today.getDate() &&
+      this.month.getMonth() === today.getMonth() &&
+      this.month.getFullYear() === today.getFullYear()
+    );
   }
   goToToday() {
     const today = new Date();
     this.month = new Date(today.getFullYear(), today.getMonth(), 1);
     this.selected = today.getDate();
+    this.loadCalendarDrafts();
   }
   shift(delta: number) {
     this.month = new Date(this.month.getFullYear(), this.month.getMonth() + delta, 1);
     this.selected = 1;
+    this.loadCalendarDrafts();
   }
 
   private emptyDraft(date: string): PlannerDraft {
@@ -119,12 +146,41 @@ export class Planner implements OnDestroy {
   }
   openDate(day: number) {
     this.selected = day;
-    const saved = this.savedDrafts().find((item) => item.date === this.selectedDate);
-    this.draft = saved ? { ...saved, media: [...saved.media] } : this.emptyDraft(this.selectedDate);
-    this.step.set(saved ? 'preview' : 'edit');
+    this.message.set('');
     this.uploadError.set('');
     this.previewIndex.set(0);
-    this.draftDialog.nativeElement.showModal();
+
+    const date = this.selectedDate;
+
+    this.http
+      .get<DraftResponse>('/api/drafts', {
+        params: { date },
+      })
+      .subscribe({
+        next: (response) => {
+          this.draft = {
+            ...response,
+            media: response.media ?? [],
+          };
+
+          this.originalDraft = this.draftSnapshot();
+          this.step.set('view');
+          this.draftDialog.nativeElement.showModal();
+          this.changeDetector.markForCheck();
+        },
+
+        error: (error) => {
+          if (error.status === 404) {
+            this.draft = this.emptyDraft(date);
+            this.originalDraft = this.draftSnapshot();
+            this.step.set('edit');
+            this.draftDialog.nativeElement.showModal();
+            this.changeDetector.markForCheck();
+          } else {
+            this.message.set('Unable to load the draft. Please try again.');
+          }
+        },
+      });
   }
   hasDraft(day: number) {
     const date = this.localDate(new Date(this.month.getFullYear(), this.month.getMonth(), day));
@@ -140,7 +196,7 @@ export class Planner implements OnDestroy {
       }
       const url = URL.createObjectURL(file);
       this.mediaURLs.add(url);
-      this.draft.media.push({ file, url });
+      this.draft.media.push({ file, url, name: file.name, content_type: file.type });
     }
     this.suggestFormat();
     input.value = '';
@@ -151,34 +207,85 @@ export class Planner implements OnDestroy {
     this.releaseUnusedMedia();
   }
   private suggestFormat() {
-    this.draft.format = this.draft.media.length > 1 ? 'Carousel'
-      : this.draft.media[0]?.file.type.startsWith('video/') ? 'Reel' : 'Image';
+    this.draft.format =
+      this.draft.media.length > 1
+        ? 'Carousel'
+        : this.draft.media[0]?.content_type.startsWith('video/')
+          ? 'Reel'
+          : 'Image';
+  }
+  private draftSnapshot() {
+    const { media, ...text } = this.draft;
+    return JSON.stringify({ ...text, media: media.map((item) => item.id ?? item.url) });
+  }
+  get hasDraftChanges() {
+    return this.draftSnapshot() !== this.originalDraft;
   }
   previewDraft() {
-    const media = this.draft.media;
-    if (media.length && (
-      (this.draft.format === 'Reel' && (media.length !== 1 || !media[0].file.type.startsWith('video/'))) ||
-      (this.draft.format === 'Image' && (media.length !== 1 || !media[0].file.type.startsWith('image/'))) ||
-      (this.draft.format === 'Carousel' && media.length < 2)
-    )) {
-      this.uploadError.set('Choose Image for one image, Reel for one video, or Carousel for multiple images/videos.');
-      return;
-    }
-    this.uploadError.set('');
+    if (!this.validateMedia()) return;
     this.previewIndex.set(0);
     this.step.set('preview');
   }
+  private validateMedia() {
+    const media = this.draft.media;
+    if (
+      media.length &&
+      ((this.draft.format === 'Reel' &&
+        (media.length !== 1 || !media[0].content_type.startsWith('video/'))) ||
+        (this.draft.format === 'Image' &&
+          (media.length !== 1 || !media[0].content_type.startsWith('image/'))) ||
+        (this.draft.format === 'Carousel' && media.length < 2))
+    ) {
+      this.uploadError.set(
+        'Choose Image for one image, Reel for one video, or Carousel for multiple images/videos.',
+      );
+      return false;
+    }
+    this.uploadError.set('');
+    return true;
+  }
   saveDraft() {
-    const saved = { ...this.draft, media: [...this.draft.media] };
-    this.savedDrafts.update((drafts) => [...drafts.filter((item) => item.date !== saved.date), saved]
-      .sort((a, b) => a.date.localeCompare(b.date)));
-    this.message.set('Draft saved for this visit. Refreshing or leaving the planner will clear it.');
-    this.closeDraft();
+    if (this.saving() || this.step() !== 'preview' || !this.hasDraftChanges || !this.validateMedia()) return;
+    const { media, ...textDraft } = this.draft;
+    const form = new FormData();
+    form.append('keep', JSON.stringify(media.filter((item) => item.id !== undefined).map((item) => item.id)));
+    for (const item of media) {
+      if (item.file) form.append('files', item.file);
+    }
+    this.saving.set(true);
+    this.uploadError.set('');
+    this.http.post<DraftResponse>('/api/drafts', textDraft).pipe(
+      switchMap((saved) => this.http.post<DraftMedia[]>(`/api/drafts/${saved.id}/media`, form)
+        .pipe(map((media) => ({ ...saved, media })))),
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.saving.set(false)),
+    ).subscribe({
+      next: (saved) => {
+        this.savedDrafts.update((drafts) => [...drafts.filter((draft) => draft.date !== saved.date), saved]);
+        this.message.set('Draft and media saved.');
+        this.closeDraft();
+      },
+      error: (error) => {
+        this.uploadError.set(typeof error.error === 'string' ? error.error : 'Unable to save media. Your text may already be saved. Please try again.');
+      },
+    });
   }
   deleteDraft() {
-    this.savedDrafts.update((drafts) => drafts.filter((item) => item.date !== this.draft.date));
-    this.message.set('Draft deleted.');
-    this.closeDraft();
+    if (!this.draft.id || this.saving() || this.step() !== 'view') return;
+    const date = this.draft.date;
+    this.saving.set(true);
+    this.uploadError.set('');
+    this.http.delete(`/api/drafts/${this.draft.id}`).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.saving.set(false)),
+    ).subscribe({
+      next: () => {
+        this.savedDrafts.update((drafts) => drafts.filter((item) => item.date !== date));
+        this.message.set('Draft and media deleted.');
+        this.closeDraft();
+      },
+      error: () => this.uploadError.set('Unable to delete the draft. Please try again.'),
+    });
   }
   closeDraft() {
     this.draftDialog.nativeElement.querySelectorAll('video').forEach((video) => video.pause());
@@ -187,8 +294,9 @@ export class Planner implements OnDestroy {
     this.releaseUnusedMedia();
   }
   private releaseUnusedMedia() {
-    const used = new Set([...this.savedDrafts().flatMap((draft) => draft.media), ...this.draft.media]
-      .map((media) => media.url));
+    const used = new Set(
+      this.draft.media.map((media) => media.url),
+    );
     for (const url of this.mediaURLs) {
       if (!used.has(url)) {
         URL.revokeObjectURL(url);
@@ -199,5 +307,4 @@ export class Planner implements OnDestroy {
   ngOnDestroy() {
     for (const url of this.mediaURLs) URL.revokeObjectURL(url);
   }
-
 }

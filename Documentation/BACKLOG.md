@@ -1,6 +1,33 @@
 # Trellis Working Backlog
 
-Updated 14 November 2026. This register records implementation gaps and sprint allocations. The BRD and SRS retain the complete product requirements. Status is open unless stated otherwise. Priorities identify proposed order, subject to user planning.
+Updated 19 December 2026. This register records implementation gaps and sprint allocations. The BRD and SRS retain the complete product requirements. Status is open unless stated otherwise. Explicit user decisions below take precedence over older allocations.
+
+## Current feature priorities — reviewed 19 December 2026
+
+User decision: deliver the bare minimum needed to make the remaining features work before the 31 December 2026 deadline. Defer reply feedback, output tuning and additional polish rather than expanding the current Chat work.
+
+| Remaining feature | Minimum working outcome |
+|---|---|
+| Profile audit — Sprint 6, in progress | Profile retrieval/storage and Angular snapshot are written; verify them, then populate the existing design with account-based findings and practical suggestions, following the product-owner requirements |
+| Hot Topics — Sprint 7, prototype | Show relevant topics and ideas based on real, attributable sources; connect ideas to the existing content workflow |
+| Competitors — Sprint 8, prototype | Populate the existing tab using permitted, verified competitor data; identify unavailable information rather than inventing it |
+| Genuine opportunity notes — Sprint 9, pending | Replace the Overview's four fictional notes with AI suggestions grounded in the user's actual content history. Opening a note must prefill Chat with its context and an editable prompt, without submitting automatically |
+
+Keep AI usage strictly $0 and publishing disabled. The current 10-post Chat sample does not establish complete account-history analysis; opportunity notes must describe the evidence actually used. This is the agreed feature scope, not a claim that the work is already completed.
+
+### Current completion and release checks
+
+- Sprints 1–5 have working baselines: identity/connection, Analytics, Overview metrics, persistent manual Planner and experimental AI Chat. Existing carryover below still applies.
+- Sprint 6 remains open. Verify `/profile`, database storage and the Angular snapshot. Complete bio assessment, content/performance observations, an evidence-based practical recommendation, evidence/freshness display and finding-specific editable Chat context. Do not claim causes of follower changes from counts alone.
+- Review the parent Dashboard media request without a selected period; it may show an unrelated failure on Profile audit.
+- Validate real source/data access for Hot Topics and Competitors before treating their layouts as working features.
+- Deadline remains 31 December 2026, 12 days from this review. At risk; retain time for an integrated creator walkthrough and necessary ownership, persistence and failure checks. No new test or live result is recorded by this documentation update.
+- Commit the substantial local Planner, Chat and Profile changes in coherent groups after appropriate checks. No commit or push was performed in this update.
+- The old 27 November Profile audit target has elapsed; it is not evidence of completion. No replacement sprint deadline has been agreed.
+
+### AI-REPLY-FEEDBACK — Useful / Not useful ratings
+
+Deferred by the user on 22 November 2026. Later, add Useful / Not useful beneath replies, an optional comment, and storage linking feedback to the answer and model that produced it. Do not implement this before the current feature priorities. AI-OUTPUT-QUALITY remains deferred separately.
 
 ## Sprint 1 carryover
 
@@ -33,6 +60,18 @@ Updated 14 November 2026. This register records implementation gaps and sprint a
 | DASH-COLLECTION | Decide automatic collection frequency, quotas, user preferences, and scheduling after manual collection is proven | Sprint 2B planning |
 
 ## Remaining product areas
+
+### AI-OUTPUT-QUALITY — Refine account-based answers
+
+Deferred by the user on 18 November 2026 under the AI-01 through AI-08 and CONT-01/02 requirement areas. Continue the remaining AI features rather than spending the current sprint tuning these outputs.
+
+- Avoid adding unsupported product-use details. In the free-model trial, the response introduced a specific skincare layering order and a twice-weekly-to-daily schedule not established by the supplied caption. Ask for confirmed details or use editable placeholders instead.
+- Keep suggestions distinct from evidence: a caption and save count do not establish why people saved a post or that repeating a format will reproduce its results.
+- Identify posts using a short caption description, publication date and source link instead of leading with raw Instagram IDs.
+- Render Markdown cleanly so headings, emphasis and lists do not expose formatting symbols.
+- Review verbosity and repeated caveats using real user feedback. Judge the minimum on clear meaning, useful answers and no false or misleading information, rather than perfect checklist compliance.
+
+Resume with the saved trial examples and representative user questions. Verify that improvements preserve the supplied facts and sample scope. Deferral does not mean these issues are resolved or that the output has passed release review. The $0-only provider restriction remains active.
 
 | Area | Requirement linkage | Present assessment and next evidence |
 |---|---|---|
@@ -89,7 +128,7 @@ User-reported baseline after persistent caching and four-request concurrency is 
 
 The current total-value path makes up to 30 daily Meta requests. Capture per-request latency, overall collection time, cache status, and rate-limit headers before choosing a change. Evaluate compatible multi-metric daily requests, supported Graph API batching, shared in-progress requests, and an evidence-based concurrency limit. Grouping metrics mainly improves subsequent metric selections; establish its effect on the first uncached graph separately.
 
-Completion requires recorded before/after measurements for the same account, metric, dates, and cache state, including typical and slower runs. Preserve correct daily values, chronological ordering, missing values, account isolation, cancellation, and rate-limit handling. Retain the cached response's current speed. Five seconds remains a performance target pending measurement.
+Completion requires recorded before/after measurements for the same account, metric, dates, and cache state, including typical and slower runs. Preserve correct daily values, chronological ordering, missing values, account isolation, cancellation, and rate-limit handling. Caching and concurrency were removed at the user's request; any earlier cached timings are historical, not the current baseline. Five seconds remains a performance target pending measurement.
 
 
 ### ANALYTICS-PERIOD-COMPARISON — Compare periods within the existing graph
@@ -106,7 +145,7 @@ Added by the user on 15 November 2026. Defer visual refinements until the remain
 
 ### DASH-AUDIT-DEFERRED — Return to Profile audit after Planner
 
-Deferred by the user on 15 November 2026. Preserve the product-owner scope: analyze bio, published content and performance, show actionable findings with evidence and uncertainty, and allow discussion in Chat. Daily/manual refresh and unfollow investigation are requirements, not implemented features. The existing page remains a placeholder; AI is not configured.
+Deferred by the user on 15 November 2026. Preserve the product-owner scope: analyze bio, published content and performance, show actionable findings with evidence and uncertainty, and allow discussion in Chat. Daily/manual refresh and unfollow investigation are requirements, not implemented features. Resumed as feature Sprint 6. Profile retrieval/storage and Angular snapshot are now written; audit findings and recommendations remain placeholders. AI Chat is configured, but audit AI integration remains unfinished.
 
 ### ANALYTICS-RANKING-SELECTOR — Choose the Top posts metric independently
 
@@ -114,4 +153,16 @@ Deferred by the user on 15 November 2026. Add a separate ranking metric selector
 
 ### PLANNER-PERSISTENCE — Save manual drafts and their media to the account
 
-The 15 November frontend prototype supports manual text, local image/video selection, preview, temporary save/edit/delete, and one draft per calendar date. Leaving Planner or refreshing loses drafts and files. Persist drafts and media per signed-in user in a later authorized backend increment; scheduling, approval, publishing, AI and multiple posts per date require separate work. Profile audit remains deferred while Planner is explored.
+Completed on 15 November 2026: drafts and uploaded images/videos now persist per signed-in user. The Planner supports edit, preview, explicit confirmation, reopening, deletion, and loading saved-draft markers for the displayed month. Files are stored locally and served through authenticated routes. One draft per date remains the current design. This stores a planned date only; it does not schedule publication.
+
+
+### PLANNER-CALENDAR-IDENTITY — Identify drafts without opening previews
+
+Requested on 15 November 2026. Calendar dates currently show only a generic Draft marker, so users must open each preview to recognize its content. Review a compact title/hook preview, thumbnail and/or format label within each occupied date. Keep date cells readable on desktop, mobile and iPad. Acceptance: the user can identify which draft belongs to a date without opening it. Multiple drafts per date remain a separate future decision.
+
+
+### PLANNER-FUTURE — Defer publishing, automation and expanded planning
+
+Deferred explicitly by the user on 15 November 2026. Keep the current Planner draft-only so test content cannot accidentally be published. Do not add or enable Instagram publishing routes, scheduled publishing jobs, or publish buttons without new explicit authorization.
+
+Remaining scope: selecting publication times and scheduling; approval and review for the exact publishable content; Instagram publishing with failure handling; bulk planning; daily content preferences and format guidance; AI-assisted content generation; and multiple drafts per date if agreed. Clearer draft identification and alternative calendar visuals remain under PLANNER-CALENDAR-IDENTITY. AI Chat exists; Planner AI generation is not implemented. The current Confirm action saves a draft locally to Trellis and never sends content to Instagram.

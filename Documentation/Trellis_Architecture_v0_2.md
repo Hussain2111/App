@@ -1,5 +1,7 @@
 # Trellis System Architecture and Design Baseline
 
+> Implementation status reviewed 19 December 2026: the running development architecture uses Angular, Go, SQLite and SCS sessions, with owned draft files under Backend/uploads/drafts and free-only OpenRouter Chat. Profile snapshot wiring is written; audit analysis, live Hot Topics, live Competitors and genuine Overview opportunities remain unfinished. PostgreSQL, job processing and broader AI/media adapters below are architectural proposals, not delivered components. Publishing and scheduling stay disabled by user decision. See PROJECT_HANDOFF.md for current status and verification limits.
+
 > Implementation note, 8 November 2026. The working Sprint 1 application uses Angular, Go, SQLite, SCS sessions, and Instagram Unified Login. Backend code is in Backend/. PostgreSQL, durable jobs, and the wider modules below remain architecture proposals. Current startup behavior and route contracts are documented in Trellis_Sprint_1_Closeout.md. Sprint 2 continues with SQLite.
 
 Version 0.2 | 24 October 2026 | Status: Proposed for Product Owner and Technical Lead review

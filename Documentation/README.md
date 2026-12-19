@@ -1,6 +1,6 @@
 # Trellis Documentation
 
-Reviewed 8 November 2026. Start a new chat with PROJECT_HANDOFF.md, then the current sprint plan and working backlog. Use the requirements documents for full-product intent and the closeout for implemented behavior.
+Reviewed 19 December 2026. Start with the current status at the top of PROJECT_HANDOFF.md, then BACKLOG.md and the current roadmap forecast. The active work is feature Sprint 6 of 9: Profile audit. Older combined Sprint 2 plans and trial records are historical; they do not establish current implementation status. Requirements documents retain full-product intent.
 
 ## Active documents
 
@@ -8,8 +8,11 @@ Reviewed 8 November 2026. Start a new chat with PROJECT_HANDOFF.md, then the cur
 |---|---|
 | [Project handoff](PROJECT_HANDOFF.md) | Durable conversation context, working preferences, decisions, important incidents, verification limits, and the next action for a new chat |
 | [VS Code setup](VSCODE_SETUP.md) | One-command development launch, restart controls, formatting, Codex learning workflow, Explorer organization, theme, terminal fonts, and SQLite viewing |
-| [Sprint 2 plan](Trellis_Sprint_2_Plan_v0_1.md) | Current implementation scope, tasks, dependencies, and acceptance criteria for Overview, Analytics, and Profile Audit |
-| [Working backlog](BACKLOG.md) | Sprint 1 carryover, Sprint 2/2B allocation, and remaining product areas |
+| [Sprint 2 plan](Trellis_Sprint_2_Plan_v0_1.md) | Historical combined dashboard plan; useful requirement/task context, superseded by the nine feature sprints in the handoff |
+| [Instagram history check](INSTAGRAM_HISTORY_CHECK.md) | Live 16 November verification of accessible older posts and sampled insights, with count discrepancies and limits |
+| [AI first examples](AI_FIRST_EXAMPLES.md) | Proposed real-world questions, supplied evidence, acceptable answers and missing creator inputs for the first AI trials |
+| [First AI trial](AI_FIRST_TRIAL.md) | Historical initial test and candidate comparison; current OpenRouter integration and its limits are recorded in the handoff |
+| [Working backlog](BACKLOG.md) | Current remaining feature priorities, completion gaps and deferred work; older allocations are historical |
 | [Sprint 1 closeout](Trellis_Sprint_1_Closeout.md) | Delivered behavior, verification evidence, startup/configuration instructions, key recovery, and limitations |
 | [Release roadmap](Trellis_Product_Roadmap_v0_1.md) | December deadline, capacity assumptions, current forecast, and the historical planning baseline |
 | [BRD v1.1](Trellis_BRD_v1_1.md) | Product goals, business rules, scope, and changes from the original owner request |

@@ -28,6 +28,11 @@
       <button [class.active]="!week" (click)="week = false">Month view</button>
       <button [class.active]="week" (click)="week = true">Week view</button>
     </div>
+    @if (calendarLoading()) { <p role="status">Loading saved drafts…</p> }
+    @if (calendarError()) {
+      <p role="alert">{{ calendarError() }}</p>
+      <button type="button" (click)="loadCalendarDrafts()">Try again</button>
+    }
     <div class="calendar">
       @for (day of ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']; track day) {
         <div class="weekday">{{ day }}</div>
@@ -44,29 +49,32 @@
         </button>
       }
     </div>
-    <p class="muted">Drafts and uploads are temporary for this planner visit.</p>
+    <p class="muted">Draft text and media are saved to your account.</p>
     <p role="status">{{ message() }}</p>
     <p class="selected-date">Selected: {{ selectedDateLabel }}. Double-click to open, or press Enter on a date.</p>
   </section>
 
 </div>
 
-<dialog #draftDialog class="draft-dialog" aria-labelledby="draft-heading" (cancel)="closeDraft()">
+<dialog #draftDialog class="draft-dialog" aria-labelledby="draft-heading" (cancel)="$event.preventDefault(); saving() ? null : closeDraft()">
   <div class="dialog-heading">
     <div>
-      <h2 id="draft-heading">{{ step() === 'edit' ? 'Edit draft' : 'Preview draft' }}</h2>
+      <h2 id="draft-heading">{{ step() === 'view' ? 'Saved draft' : step() === 'preview' ? 'Preview draft' : draft.id ? 'Edit draft' : 'New draft' }}</h2>
       <p>{{ selectedDateLabel }}</p>
     </div>
-    <button type="button" aria-label="Close draft" (click)="closeDraft()">Close</button>
+    @if (step() === 'view') {
+    <button type="button" aria-label="Close draft" [disabled]="saving()" (click)="closeDraft()">Close</button>
+    }
   </div>
   @if (step() === 'edit') {
     <form (ngSubmit)="previewDraft()">
+      <fieldset [disabled]="saving()" style="border: 0; padding: 0; margin: 0; min-width: 0">
       <label for="media-files">Images and videos</label>
       <input id="media-files" type="file" accept="image/*,video/*" multiple (change)="addFiles($event)" />
-      <p class="muted">Choose one or more files. You can add more before previewing.</p>
+      <p class="muted">Choose images or videos, up to 100 MB total per save. You can add more before previewing.</p>
       <ul class="upload-list">
         @for (media of draft.media; track media.url; let i = $index) {
-          <li><span>{{ media.file.name }}</span><button type="button" (click)="removeFile(i)" [attr.aria-label]="'Remove ' + media.file.name">Remove</button></li>
+          <li><span>{{ media.name }}</span><button type="button" (click)="removeFile(i)" [attr.aria-label]="'Remove ' + media.name">Remove</button></li>
         }
       </ul>
       <label for="format">Format</label>
@@ -79,15 +87,19 @@
       <label for="cta">Call to action</label><input id="cta" name="cta" [(ngModel)]="draft.cta" />
       <label for="hashtags">Hashtags</label><input id="hashtags" name="hashtags" [(ngModel)]="draft.hashtags" />
       @if (uploadError()) { <p role="alert">{{ uploadError() }}</p> }
-      <div class="dialog-actions"><button type="button" (click)="closeDraft()">Cancel</button><button type="submit" class="primary">Preview draft</button></div>
+      <div class="dialog-actions">
+        <button type="button" (click)="closeDraft()">Discard</button>
+        <button type="submit" class="primary">Preview</button>
+      </div>
+      </fieldset>
     </form>
   } @else {
-    <p class="muted">{{ draft.format }} · Review your content before saving.</p>
+    <p class="muted">{{ draft.format }} · Draft preview.</p>
     @if (draft.media[previewIndex()]; as media) {
       <div class="media-preview">
-        @if (media.file.type.startsWith('video/')) {
-          <video [src]="media.url" controls playsinline preload="metadata" [attr.aria-label]="media.file.name"></video>
-        } @else { <img [src]="media.url" [alt]="media.file.name" /> }
+        @if (media.content_type.startsWith('video/')) {
+          <video [src]="media.url" controls playsinline preload="metadata" [attr.aria-label]="media.name"></video>
+        } @else { <img [src]="media.url" [alt]="media.name" /> }
       </div>
       @if (draft.media.length > 1) {
         <div class="preview-navigation">
@@ -104,11 +116,16 @@
       @if (draft.hashtags) { <p>{{ draft.hashtags }}</p> }
       @if (!draft.hook && !draft.caption && !draft.cta && !draft.hashtags) { <p class="muted">No text added yet.</p> }
     </div>
-    <p class="muted">Saving keeps this draft only for this planner visit.</p>
+
+    @if (uploadError()) { <p role="alert">{{ uploadError() }}</p> }
     <div class="dialog-actions">
-      @if (hasDraft(selected)) {
-        <button type="button" class="danger" (click)="deleteDraft()">Delete draft</button>
+      @if (step() === 'view') {
+        <button type="button" class="danger" [disabled]="saving()" (click)="deleteDraft()">Delete draft</button>
+        <button type="button" class="primary" (click)="step.set('edit')">Edit draft</button>
+      } @else {
+        <button type="button" [disabled]="saving()" (click)="step.set('edit')">Go Back</button>
+        <button type="button" class="primary" [disabled]="saving() || !hasDraftChanges" (click)="saveDraft()">{{ saving() ? 'Saving…' : 'Confirm' }}</button>
       }
-      <button type="button" (click)="step.set('edit')">Back to edit</button><button type="button" class="primary" (click)="saveDraft()">Save draft</button></div>
+    </div>
   }
 </dialog>

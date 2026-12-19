@@ -1,4 +1,10 @@
 {
+  "/api/conversations": { "target": "http://127.0.0.1:8080", "secure": false },
+  "/api/conversations/**": { "target": "http://127.0.0.1:8080", "secure": false },
+  "/api/chat": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
   "/webhooks/instagram": {
     "target": "http://127.0.0.1:8080",
     "secure": false
@@ -40,6 +46,18 @@
     "secure": false
   },
   "/api/analytics/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/api/drafts/**": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/api/drafts": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/profile": {
     "target": "http://127.0.0.1:8080",
     "secure": false
   }

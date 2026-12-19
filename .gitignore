@@ -15,3 +15,7 @@ dist/
 .angular/
 coverage/
 *.exe
+
+# Private draft uploads
+Backend/uploads/
+uploads/

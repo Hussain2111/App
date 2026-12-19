@@ -5,16 +5,18 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
-	"github.com/alexedwards/scs/sqlite3store"
-	"github.com/alexedwards/scs/v2"
-	_ "github.com/glebarez/go-sqlite"
-	"golang.org/x/crypto/bcrypt"
 	"log"
 	"net/http"
 	"os"
 	"strings"
 	"time"
+
+	"github.com/alexedwards/scs/sqlite3store"
+	"github.com/alexedwards/scs/v2"
+	_ "github.com/glebarez/go-sqlite"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type Server struct {
@@ -31,7 +33,22 @@ type User struct {
 var sessionManager *scs.SessionManager
 
 func main() {
-	for _, path := range []string{".env.instagram.local", ".env.token-key.local"} {
+	checkAI := flag.Bool("check-openrouter", false, "Send a small OpenRouter connection check and exit")
+	aiMessage := flag.String("message", "Reply with OK.", "Message for the OpenRouter connection check")
+	flag.Parse()
+	if *checkAI {
+		if err := loadLocalEnv(".env.local"); err != nil {
+			log.Fatal(err)
+		}
+		answer, err := askOpenRouter(*aiMessage, nil, "", http.DefaultTransport)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println(answer)
+		return
+	}
+
+	for _, path := range []string{".env.instagram.local", ".env.token-key.local", ".env.local"} {
 		if err := loadLocalEnv(path); err != nil {
 			log.Fatal(err)
 		}
@@ -49,6 +66,19 @@ func main() {
 
 	if _, err := CreateUsersTable(db); err != nil {
 		log.Println("Error creating users table:", err)
+		return
+	}
+
+	if err := CreateDraftsTable(db); err != nil {
+		log.Println("Error creating draft tables:", err)
+		return
+	}
+	if err := CreateChatTable(db); err != nil {
+		log.Fatal("Could not create chat storage: ", err)
+	}
+
+	if err := CreateProfileTable(db); err != nil {
+		log.Println("Error creating the profile table:", err)
 		return
 	}
 
@@ -84,12 +114,16 @@ func main() {
 	mux.HandleFunc("POST /signup", server.Signup)
 	mux.HandleFunc("POST /logout", logOutUser)
 	mux.HandleFunc("GET /me", server.getHandler)
+	mux.HandleFunc("POST /api/chat", server.chat)
+	mux.HandleFunc("GET /api/conversations", server.listConversations)
+	mux.HandleFunc("DELETE /api/conversations/{id}", server.deleteConversation)
 
 	OAuth()
 	webhooks := InstagramWebhooks{
 		VerifyToken: os.Getenv("META_WEBHOOK_VERIFY_TOKEN"),
 		AppSecret:   conf.ClientSecret,
 	}
+	mux.HandleFunc("GET /profile", server.getProfile)
 	mux.HandleFunc("GET /webhooks/instagram", webhooks.Verify)
 	mux.HandleFunc("POST /webhooks/instagram", webhooks.Receive)
 	mux.HandleFunc("GET /auth/instagram/callback", server.Callback)
@@ -101,7 +135,12 @@ func main() {
 	mux.HandleFunc("GET /api/analytics/followers", server.handleFollowerCount)
 	mux.HandleFunc("GET /api/analytics/audience", server.handleAudience)
 	mux.HandleFunc("GET /api/analytics/overview", server.handleOverview)
-
+	mux.HandleFunc("POST /api/drafts", server.saveDraft)
+	mux.HandleFunc("GET /api/drafts", server.getDraft)
+	mux.HandleFunc("GET /api/drafts/calendar", server.listCalendarDrafts)
+	mux.HandleFunc("POST /api/drafts/{id}/media", server.uploadDraftMedia)
+	mux.HandleFunc("GET /api/drafts/{id}/media/{mediaID}", server.serveDraftMedia)
+	mux.HandleFunc("DELETE /api/drafts/{id}", server.deleteStoredDraft)
 	fmt.Println("Server is running on http://localhost:8080")
 
 	if err := http.ListenAndServe("127.0.0.1:8080", sessionManager.LoadAndSave(mux)); err != nil {
