@@ -100,3 +100,39 @@ func TestAskOpenRouterRejectsEmptyMessage(t *testing.T) {
 		t.Fatal("expected an error for an empty message")
 	}
 }
+
+func TestAskOpenRouterJSONMode(t *testing.T) {
+	t.Setenv("OPENROUTER_API_KEY", "test-key")
+	t.Setenv("OPENROUTER_MODEL", "test/model:free")
+	for _, finish := range []string{"stop", "length"} {
+		transport := openRouterTestTransport(func(r *http.Request) (*http.Response, error) {
+			var body struct {
+				MaxTokens int `json:"max_tokens"`
+				Format    struct {
+					Type string `json:"type"`
+				} `json:"response_format"`
+				Provider struct {
+					AllowFallbacks bool           `json:"allow_fallbacks"`
+					MaxPrice       map[string]int `json:"max_price"`
+				} `json:"provider"`
+			}
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Fatal(err)
+			}
+			if body.MaxTokens != 512 || body.Format.Type != "json_object" || body.Provider.AllowFallbacks || len(body.Provider.MaxPrice) != 4 {
+				t.Fatal("JSON request must retain free-only limits and enough output room")
+			}
+			for _, price := range body.Provider.MaxPrice {
+				if price != 0 {
+					t.Fatal("Nonzero price cap")
+				}
+			}
+			response, _ := json.Marshal(map[string]any{"choices": []any{map[string]any{"finish_reason": finish, "message": map[string]string{"content": `{}`}}}})
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(response))), Header: make(http.Header)}, nil
+		})
+		_, err := askOpenRouter("Return JSON", nil, "", transport, true)
+		if (err != nil) != (finish == "length") {
+			t.Fatalf("Unexpected finish handling for %s: %v", finish, err)
+		}
+	}
+}

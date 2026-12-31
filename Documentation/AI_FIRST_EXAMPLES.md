@@ -1,5 +1,7 @@
 # Trellis AI: first examples to test
 
+> Current-status note, 31 December 2026: preserve the dated evidence below as historical. The app now has free-only OpenRouter Chat and minimum Profile audit; current model is nvidia/nemotron-3.5-lightning:free. Chat and audit sample up to 10 recent posts without the Analytics publication-date cutoff; full-history AI analysis is not implemented. Older availability/candidate descriptions are not current provider guarantees. See PROJECT_HANDOFF.md for current state.
+
 Drafted 16 November 2026; historical example pack. Reviewed 19 December: subsequent user trials and an experimental OpenRouter Chat integration exist. The proposed answers below are not an accepted benchmark or evidence of reliable model behavior. See PROJECT_HANDOFF.md for current status and BACKLOG.md for deferred output improvements.
 
 ## First task

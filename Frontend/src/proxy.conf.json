@@ -60,5 +60,13 @@
   "/profile": {
     "target": "http://127.0.0.1:8080",
     "secure": false
+  },
+  "/profile/assess-content": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
+  },
+  "/profile/assess-bio": {
+    "target": "http://127.0.0.1:8080",
+    "secure": false
   }
 }

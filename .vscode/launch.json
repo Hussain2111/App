@@ -9,7 +9,7 @@
       "cwd": "${workspaceFolder}",
       "console": "integratedTerminal",
       "autoAttachChildProcesses": false,
-      "killBehavior": "polite",
+      "killBehavior": "forceful",
       "skipFiles": ["<node_internals>/**"],
       "presentation": { "order": 1 }
     },

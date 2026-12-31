@@ -1,5 +1,7 @@
 # Trellis Software Requirements Specification
 
+> Delivery note, 31 December 2026: this document retains full-product requirements. Minimum Profile audit is closed; Hot Topics (Sprint 7), Competitors (8) and real Overview opportunities (9) remain unfinished. Working baselines and verification limits are in PROJECT_HANDOFF.md; deferred scope and output-quality issues are in BACKLOG.md. This note does not change requirement IDs or claim full acceptance. Publishing remains disabled and AI usage strictly free.
+
 > Implementation status, 8 November 2026. The current development application uses SQLite and SCS sessions. References below to PostgreSQL describe the earlier technology direction. The full-product requirements remain tracked, including authentication gaps listed in BACKLOG.md. Sprint 1 completion and its acceptance limits are documented in Trellis_Sprint_1_Closeout.md.
 
 Version 1.1 | 24 October 2026 | Status: revised working baseline pending Product Owner approval

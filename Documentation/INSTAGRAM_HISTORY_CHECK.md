@@ -1,5 +1,7 @@
 # Instagram history access check
 
+> Current-status note, 31 December 2026: preserve the dated evidence below as historical. The app now has free-only OpenRouter Chat and minimum Profile audit; current model is nvidia/nemotron-3.5-lightning:free. Chat and audit sample up to 10 recent posts without the Analytics publication-date cutoff; full-history AI analysis is not implemented. Older availability/candidate descriptions are not current provider guarantees. See PROJECT_HANDOFF.md for current state.
+
 Verified live on 16 November 2026 at 07:52 UTC (10:52 Asia/Riyadh), using the saved connection for @glowithuzma and Graph API v27.0. This was a read-only check. No draft, Analytics filter, authorization setting or publication was changed. The temporary audit code was removed afterward.
 
 ## Result

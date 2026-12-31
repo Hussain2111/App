@@ -8,7 +8,11 @@
 **Owner:** Scrum Master / sole developer; Product Owner retains business-priority and acceptance authority  
 **Source of truth:** BRD v1.1, SRS v1.1, Architecture v0.2 and Product Backlog v0.1
 
-## Current release forecast — 19 December 2026
+## Current release position - 31 December 2026
+
+Sprint 6 minimum Profile audit is closed by explicit user instruction, with live user evidence of the audit and editable Chat handoff. Generated answer quality remains experimental; source-mixing and ineffective before/after examples are deferred under AI-OUTPUT-QUALITY. Sprint 7 Hot Topics is active but remains a prototype. Competitors (8) and genuine Overview opportunities (9) are also unfinished. The 31 December target has arrived; the agreed MVP scope is incomplete, and no replacement date is agreed. Prior forecasts below retain their historical dates and do not represent current commitments. All broader audit requirements and verification gaps remain visible in the backlog.
+
+## Historical release forecast — 19 December 2026
 
 - Target: 31 December 2026; 12 calendar days remain. The MVP is unfinished and the deadline is at risk. No measured velocity or reconfirmed capacity supports a guaranteed delivery date.
 - User-agreed sequence: 1 Identity/Instagram connection; 2 Analytics; 3 Overview metrics; 4 manual Planner; 5 AI Chat; 6 Profile audit; 7 Hot Topics; 8 Competitors; 9 genuine Overview opportunities.

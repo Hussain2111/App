@@ -13,7 +13,7 @@ Instagram analytics and content-planning application built with Angular, Go, and
 
 ## Start development
 
-Open this root folder in VS Code, select **Trellis: start everything** in Run and Debug, and press F5. Use the floating toolbar to restart the servers.
+Open this root folder in VS Code, select **Trellis: start everything** in Run and Debug, and press F5. Use the floating toolbar to Stop or Restart this debug-launched instance. Stop manually launched servers once before using F5.
 
 Alternatively, run `node scripts/dev.cjs` from this folder.
 
@@ -22,9 +22,14 @@ See [VS Code setup](Documentation/VSCODE_SETUP.md) for formatting, extensions, t
 ## Project context
 
 - [Start a new chat with the project handoff](Documentation/PROJECT_HANDOFF.md)
-- [Current Sprint 2 plan](Documentation/Trellis_Sprint_2_Plan_v0_1.md)
+- Current feature sprint: **7 of 9 - Hot Topics**; minimum Profile audit is closed.
+- [Historical dashboard sprint plan](Documentation/Trellis_Sprint_2_Plan_v0_1.md)
 - [Working backlog](Documentation/BACKLOG.md)
 - [Documentation index](Documentation/README.md)
+
+## Current delivery - 31 December 2026
+
+Working baselines: account connection, Analytics, Overview totals, persistent manual Planner, experimental free-only AI Chat and minimum Profile audit. Hot Topics, Competitors and real Overview opportunity suggestions remain unfinished; the agreed MVP is incomplete at its 31 December target. AI output-quality limitations stay in the backlog. Publishing remains disabled. Local credentials, databases and uploads must stay outside Git.
 
 ## Explorer layout
 

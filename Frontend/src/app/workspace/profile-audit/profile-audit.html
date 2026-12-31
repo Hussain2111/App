@@ -20,24 +20,86 @@
       @if (account.website) {
         <p>{{ account.website }}</p>
       }
+
+      <h3>Bio assessment</h3>
+
+      @if (assessmentLoading()) {
+        <p role="status">Assessing your biography…</p>
+      }
+
+      @if (assessmentError()) {
+        <p role="alert">{{ assessmentError() }}</p>
+      }
+
+      @if (assessment()) {
+        <p style="white-space: pre-wrap">{{ assessment() }}</p>
+      }
     }
-    <p style="margin-top: 18px">
-      Activity and creator voice observations will appear with their sources.
-    </p>
+
   </section>
   <section class="panel" style="margin: 0">
     <p class="eyebrow">Recommended improvement</p>
-    <h2>Good advice starts with evidence.</h2>
-    <p>There is not enough account history to recommend a specific change yet.</p>
-    <div class="row"><span>Evidence</span><span class="badge">Unavailable</span></div>
-    <div class="row"><span>Freshness</span><span class="badge">Not observed</span></div>
-    <a class="button" style="margin-top: 24px" routerLink="/chat">Discuss with Chat ↗</a>
+    @if (contentLoading()) {
+      <p role="status">Finding a practical improvement...</p>
+    } @else if (contentError()) {
+      <p role="alert">{{ contentError() }}</p>
+    } @else if (content(); as result) {
+      @if (result.recommendation) {
+        <p style="white-space: pre-wrap">{{ result.recommendation }}</p>
+        <p><strong>Supporting excerpt:</strong> {{ result.evidence }}</p>
+        <p>Based on your saved bio and {{ result.caption_count }} recent captions.</p>
+        <a class="button" routerLink="/chat" [state]="{ auditPrompt: discussionPrompt }">Discuss with Chat ↗</a>
+        <small>Edit the question in Chat, then press Send.</small>
+        <p>Retrieved: {{ result.retrieved_at_utc | date: 'd MMM yyyy, HH:mm' : 'UTC' }} UTC.</p>
+      } @else {
+        <p>A recommendation is unavailable because no captions were returned.</p>
+      }
+    }
   </section>
 </div>
 <section class="panel" style="margin-top: 24px">
   <h2>Content pattern observations</h2>
-  <p>
-    Formats, recent posts and relevant older posts will be reviewed once the account is connected.
-    No content patterns have been inferred.
-  </p>
+  @if (contentLoading()) {
+    <p role="status">Reviewing your recent posts...</p>
+  }
+  @if (contentError()) {
+    <p role="alert">{{ contentError() }}</p>
+    <button type="button" (click)="loadContentPatterns()">Try again</button>
+  }
+  @if (content(); as result) {
+    @if (result.assessment) {
+      <h3>Caption patterns</h3>
+      <p style="white-space: pre-wrap">{{ result.assessment }}</p>
+    }
+    <p>{{ result.caption_count }} of {{ result.post_count }} posts have captions available.</p>
+    <h3>Formats</h3>
+    @for (format of result.formats | keyvalue; track format.key) {
+      <p>{{ format.key }}: {{ format.value }}</p>
+    }
+    <h3>Posting activity (UTC)</h3>
+    @for (month of result.monthly_activity_utc | keyvalue; track month.key) {
+      <p>{{ month.key }}: {{ month.value }} posts</p>
+    } @empty {
+      <p>Publication dates unavailable.</p>
+    }
+    <h3>Highest returned metrics in this sample</h3>
+    @for (metric of result.rankings | keyvalue; track metric.key) {
+      <p>{{ metric.key === 'saved' ? 'Saves' : metric.key.replaceAll('_', ' ') }}: {{ metric.value.highest_returned_value }}
+        @for (id of metric.value.post_ids; track id) {
+          <span> · {{ result.post_labels[id] }}</span>
+        }
+        (available for {{ metric.value.posts_with_this_metric }} posts)
+      </p>
+    } @empty {
+      <p>Metrics unavailable.</p>
+    }
+    <p>{{ result.post_count }} posts returned from a sample of up to 10 most recent posts.</p>
+    @if (result.oldest_publication && result.newest_publication) {
+      <p>Available publication range (UTC): {{ result.oldest_publication | date: 'd MMM yyyy' : 'UTC' }} - {{ result.newest_publication | date: 'd MMM yyyy' : 'UTC' }}</p>
+    } @else {
+      <p>Publication dates unavailable.</p>
+    }
+    <p>Retrieved: {{ result.retrieved_at_utc | date: 'd MMM yyyy, HH:mm' : 'UTC' }} UTC.</p>
+    <p>Recent sample only, not full account history. Metrics are lifetime totals; missing values are unavailable. Images, videos and comment text were not reviewed.</p>
+  }
 </section>

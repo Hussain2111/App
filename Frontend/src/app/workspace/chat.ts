@@ -1,7 +1,7 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { sampleOpportunities } from './overview/sample-opportunities';
 interface Conversation {
@@ -22,7 +22,8 @@ export class Chat implements OnInit {
   opportunity = sampleOpportunities.find(
     (item) => item.id === this.route.snapshot.queryParamMap.get('opportunity'),
   );
-  input = this.opportunity
+  private auditPrompt = inject(Router).getCurrentNavigation()?.extras.state?.['auditPrompt'];
+  input = typeof this.auditPrompt === 'string' ? this.auditPrompt : this.opportunity
     ? `SAMPLE OPPORTUNITY — fictional content\n\n${this.opportunity.title}\n\nContext\n${this.opportunity.context}\n\nPrompt\n${this.opportunity.prompt}`
     : this.route.snapshot.queryParamMap.get('idea') || '';
   conversations: Conversation[] = [{ id: -1, title: 'New conversation', messages: [] }];

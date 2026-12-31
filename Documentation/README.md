@@ -1,6 +1,8 @@
 # Trellis Documentation
 
-Reviewed 19 December 2026. Start with the current status at the top of PROJECT_HANDOFF.md, then BACKLOG.md and the current roadmap forecast. The active work is feature Sprint 6 of 9: Profile audit. Older combined Sprint 2 plans and trial records are historical; they do not establish current implementation status. Requirements documents retain full-product intent.
+Reviewed 31 December 2026. Start with the current status at the top of PROJECT_HANDOFF.md, then BACKLOG.md and the current roadmap forecast. The minimum Profile audit sprint is closed; active work is feature Sprint 7 of 9: Hot Topics. Older combined Sprint 2 plans and trial records are historical; they do not establish current implementation status. Requirements documents retain full-product intent.
+
+Current checkpoint includes the free-model repair, JSON response mode, source-excerpt selection, partial-result handling, editable audit Chat handoff and Windows launcher shutdown fix. Automated checks and user-supplied live results are distinguished in the handoff. Historical requirement sources and PDFs remain intact; their presence is not implementation evidence.
 
 ## Active documents
 

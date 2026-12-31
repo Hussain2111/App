@@ -1,5 +1,7 @@
 # First AI trial
 
+> Current-status note, 31 December 2026: preserve the dated evidence below as historical. The app now has free-only OpenRouter Chat and minimum Profile audit; current model is nvidia/nemotron-3.5-lightning:free. Chat and audit sample up to 10 recent posts without the Analytics publication-date cutoff; full-history AI analysis is not implemented. Older availability/candidate descriptions are not current provider guarantees. See PROJECT_HANDOFF.md for current state.
+
 Prepared 16 November 2026; historical trial record. Status reviewed 19 December: user trials have occurred and OpenRouter is integrated with an explicit free model, zero price caps and no fallbacks. Unsupported suggestions were observed and output refinement is deferred. The original candidate descriptions and any pending result cells below are the initial record, not current provider availability or proof that integration remains unstarted. See PROJECT_HANDOFF.md for current implementation and limits.
 
 ## What we are testing

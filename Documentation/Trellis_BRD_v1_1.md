@@ -1,5 +1,7 @@
 # Trellis Business Requirements Document
 
+> Delivery note, 31 December 2026: this document retains full-product requirements. Minimum Profile audit is closed; Hot Topics (Sprint 7), Competitors (8) and real Overview opportunities (9) remain unfinished. Working baselines and verification limits are in PROJECT_HANDOFF.md; deferred scope and output-quality issues are in BACKLOG.md. This note does not change requirement IDs or claim full acceptance. Publishing remains disabled and AI usage strictly free.
+
 Version 1.1 | 24 October 2026 | Status: revised working baseline pending Product Owner approval
 
 # 1. Purpose and authority

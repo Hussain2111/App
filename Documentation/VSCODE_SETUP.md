@@ -20,6 +20,12 @@ Ctrl+C stops the processes started by that command. VS Code's Restart button is 
 
 The default launch controls service processes. For Go source breakpoints, use the separate **Trellis: Go breakpoints (requires Delve)** configuration. Stop the all-services launch first to release port 8080. The Go extension may ask to install Delve. Start Angular and ngrok separately when using that breakpoint configuration.
 
+## Stop and Restart repair - 31 December 2026
+
+The all-services F5 configuration now uses `killBehavior: forceful`, so Windows Stop/Restart terminates the launched process tree rather than requesting a polite console shutdown. The launcher waits up to roughly four seconds for ports to be released before reporting a conflict, and handles Ctrl+Break alongside Ctrl+C for its own cleanup path. It never terminates unrelated processes just because they use a port.
+
+Start using **Run and Debug -> Trellis: start everything -> F5**. The toolbar controls that debug-launched instance. A process started by typing `node scripts/dev.cjs` in a normal terminal is not owned by that debug session; use Ctrl+C for that terminal instance. Stop existing manually launched servers once before starting with F5. The next F5 launch uses the updated configuration; this change cannot retrofit controls onto an already running manual instance.
+
 ## Formatting and learning aids
 
 The workspace enables Prettier for TypeScript, JavaScript, Angular HTML, CSS, and JSON. Go formatting uses the installed Go extension and gopls. Formatting runs on explicit save and on supported paste operations. Auto-save uses focus changes so saving and formatting work together. Frontend/.prettierrc remains the project's formatting convention.

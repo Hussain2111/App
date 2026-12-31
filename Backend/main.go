@@ -123,6 +123,8 @@ func main() {
 		VerifyToken: os.Getenv("META_WEBHOOK_VERIFY_TOKEN"),
 		AppSecret:   conf.ClientSecret,
 	}
+	mux.HandleFunc("POST /profile/assess-bio", server.assessProfile)
+	mux.HandleFunc("POST /profile/assess-content", server.assessContent)
 	mux.HandleFunc("GET /profile", server.getProfile)
 	mux.HandleFunc("GET /webhooks/instagram", webhooks.Verify)
 	mux.HandleFunc("POST /webhooks/instagram", webhooks.Receive)

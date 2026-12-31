@@ -75,10 +75,20 @@ function start(name, command, args, cwd) {
 
 process.once('SIGINT', () => stop(0));
 process.once('SIGTERM', () => stop(0));
+if (process.platform === 'win32') process.once('SIGBREAK', () => stop(0));
 process.once('exit', stopChildren);
 
 async function main() {
-  await Promise.all([checkPort(4200), checkPort(4200, '::1'), checkPort(8080)]);
+  // Restart can launch this process while Windows is still releasing old sockets.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await Promise.all([checkPort(4200), checkPort(4200, '::1'), checkPort(8080)]);
+      break;
+    } catch (error) {
+      if (attempt === 39) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
   start('Go', 'go', ['run', '.'], path.join(root, 'Backend'));
   start('Angular', process.execPath, [
     path.join(root, 'Frontend/node_modules/@angular/cli/bin/ng.js'), 'serve',

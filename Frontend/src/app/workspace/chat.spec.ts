@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { Chat } from './chat';
 
 const saved = {
@@ -24,12 +24,14 @@ describe('Saved Chat', () => {
   async function createChat(
     params: Record<string, string> = {},
     conversations: (typeof saved)[] = [],
+    auditPrompt = '',
   ) {
     await TestBed.configureTestingModule({
       imports: [Chat],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: Router, useValue: { getCurrentNavigation: () => ({ extras: { state: { auditPrompt: auditPrompt || undefined } } }) } },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { queryParamMap: convertToParamMap(params) } },
@@ -70,6 +72,26 @@ describe('Saved Chat', () => {
     expect(chat.current.messages[1].text).toBe('A real reply');
     expect(fixture.nativeElement.textContent).toContain('A real reply');
     expect(chat.input).toBe('');
+  });
+
+  it('opens an audit in a new chat and sends only after the user edits and submits', async () => {
+    const context = 'Profile audit: recommendation and supporting quote. My question: Help me apply this.';
+    const fixture = await createChat({}, [structuredClone(saved)], context);
+    const chat = fixture.componentInstance;
+    expect(chat.input).toBe(context);
+    expect(chat.current.id).toBeLessThan(0);
+    expect(chat.current.messages).toEqual([]);
+    http.expectNone('/api/chat');
+    const textarea: HTMLTextAreaElement = fixture.nativeElement.querySelector('textarea');
+    textarea.value = context + ' Focus on my biography.';
+    textarea.dispatchEvent(new Event('input'));
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    const request = http.expectOne('/api/chat');
+    expect(request.request.body.message).toBe(textarea.value);
+    expect(request.request.body.conversation_id).toBe(0);
+    expect(request.request.body.include_instagram).toBe(false);
+    request.flush(reply('One practical change', 2));
+    await fixture.whenStable();
   });
 
   it('reloads saved messages and requests follow-ups by saved conversation ID', async () => {

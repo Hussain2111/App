@@ -1,15 +1,15 @@
 # Trellis Working Backlog
 
-Updated 19 December 2026. This register records implementation gaps and sprint allocations. The BRD and SRS retain the complete product requirements. Status is open unless stated otherwise. Explicit user decisions below take precedence over older allocations.
+Updated 31 December 2026. This register records implementation gaps and sprint allocations. The BRD and SRS retain the complete product requirements. Status is open unless stated otherwise. Explicit user decisions below take precedence over older allocations.
 
-## Current feature priorities — reviewed 19 December 2026
+## Current feature priorities — reviewed 31 December 2026
 
 User decision: deliver the bare minimum needed to make the remaining features work before the 31 December 2026 deadline. Defer reply feedback, output tuning and additional polish rather than expanding the current Chat work.
 
 | Remaining feature | Minimum working outcome |
 |---|---|
-| Profile audit — Sprint 6, in progress | Profile retrieval/storage and Angular snapshot are written; verify them, then populate the existing design with account-based findings and practical suggestions, following the product-owner requirements |
-| Hot Topics — Sprint 7, prototype | Show relevant topics and ideas based on real, attributable sources; connect ideas to the existing content workflow |
+| Profile audit — Sprint 6, minimum implementation closed | User confirmed profile/bio, content observations, recommendation and Chat handoff. AI remains experimental; broader audit scope and output-quality issues stay open |
+| Hot Topics — Sprint 7, active; prototype only | Show relevant topics and ideas based on real, attributable sources; connect ideas to the existing content workflow |
 | Competitors — Sprint 8, prototype | Populate the existing tab using permitted, verified competitor data; identify unavailable information rather than inventing it |
 | Genuine opportunity notes — Sprint 9, pending | Replace the Overview's four fictional notes with AI suggestions grounded in the user's actual content history. Opening a note must prefill Chat with its context and an editable prompt, without submitting automatically |
 
@@ -18,12 +18,22 @@ Keep AI usage strictly $0 and publishing disabled. The current 10-post Chat samp
 ### Current completion and release checks
 
 - Sprints 1–5 have working baselines: identity/connection, Analytics, Overview metrics, persistent manual Planner and experimental AI Chat. Existing carryover below still applies.
-- Sprint 6 remains open. Verify `/profile`, database storage and the Angular snapshot. Complete bio assessment, content/performance observations, an evidence-based practical recommendation, evidence/freshness display and finding-specific editable Chat context. Do not claim causes of follower changes from counts alone.
+- Sprint 6 minimum implementation closed by user instruction on 31 December. Profile snapshot, bio assessment, recent content observations, calculated counts/rankings, recommendation/evidence and editable Chat handoff are implemented; the user supplied live results and a Chat reply. Relevant older-post selection, follower-change observations and output-quality refinements remain unfinished.
 - Review the parent Dashboard media request without a selected period; it may show an unrelated failure on Profile audit.
 - Validate real source/data access for Hot Topics and Competitors before treating their layouts as working features.
-- Deadline remains 31 December 2026, 12 days from this review. At risk; retain time for an integrated creator walkthrough and necessary ownership, persistence and failure checks. No new test or live result is recorded by this documentation update.
-- Commit the substantial local Planner, Chat and Profile changes in coherent groups after appropriate checks. No commit or push was performed in this update.
-- The old 27 November Profile audit target has elapsed; it is not evidence of completion. No replacement sprint deadline has been agreed.
+- Target date is 31 December 2026. The agreed MVP is not complete: Hot Topics, Competitors and genuine Overview opportunity suggestions remain. This update records the user-confirmed Profile audit walkthrough, not full BRD/SRS acceptance.
+- Planner and initial Chat persistence were published in 21f6308. The current checkpoint packages Profile audit, free-model/JSON/evidence repairs, Chat handoff, launcher controls and updated documentation; use Git history for the final publication result.
+- Minimum Profile audit closed on 31 December; the old 27 November target is historical. No replacement deadline has been agreed for the unfinished overall MVP.
+
+### AI-OUTPUT-QUALITY follow-up — Audit-to-Chat source mixing and ineffective examples
+
+Added 31 December 2026; deferred by explicit user instruction. In the confirmed audit handoff, Chat appended a YesStyle code line from the biography to a caption excerpt and showed identical before/after examples, claiming it had demonstrated added spacing. The context transfer worked; the generated example was misleading.
+
+Later acceptance: preserve biography versus caption source boundaries, identify synthesized examples honestly, and make before/after formatting visibly different when claiming an edit. Do not present text assembled from separate sources as an original caption. Include this case in output-quality regression examples. Minimum audit closure does not establish answer reliability.
+
+### Profile audit scope retained after minimum closure
+
+Relevant older-post selection and evidence-backed follower-change observations remain open for the broader audit requirements. No causal explanation of follows/unfollows can be inferred from counts alone. Keep alternate output/layout improvements and the cramped Discuss/helper text in the existing UI/output backlog. Publishing stays disabled and AI remains strictly free.
 
 ### AI-REPLY-FEEDBACK — Useful / Not useful ratings
 
@@ -166,3 +176,7 @@ Requested on 15 November 2026. Calendar dates currently show only a generic Draf
 Deferred explicitly by the user on 15 November 2026. Keep the current Planner draft-only so test content cannot accidentally be published. Do not add or enable Instagram publishing routes, scheduled publishing jobs, or publish buttons without new explicit authorization.
 
 Remaining scope: selecting publication times and scheduling; approval and review for the exact publishable content; Instagram publishing with failure handling; bulk planning; daily content preferences and format guidance; AI-assisted content generation; and multiple drafts per date if agreed. Clearer draft identification and alternative calendar visuals remain under PLANNER-CALENDAR-IDENTITY. AI Chat exists; Planner AI generation is not implemented. The current Confirm action saves a draft locally to Trellis and never sends content to Instagram.
+
+### DEV-LAUNCH-VERIFY - Confirm live Stop/Restart controls
+
+Windows F5 configuration now uses forceful process-tree shutdown; launcher waits briefly for port release. Syntax and simulated lifecycle checks passed. Confirm live F5 -> Restart -> Stop releases Go/Angular/ngrok in the user's VS Code session. Manual terminal instances still require Ctrl+C. No unrelated port owner may be killed.

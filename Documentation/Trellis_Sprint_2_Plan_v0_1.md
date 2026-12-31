@@ -1,6 +1,6 @@
 # Trellis Sprint 2 — Dashboard Functionality
 
-> Historical plan. Reviewed 19 December 2026: this combined dashboard sprint and its proposed dates are superseded by the user's nine feature sprints in PROJECT_HANDOFF.md. Analytics and Overview metrics have working baselines; Profile audit is the active Sprint 6, with profile snapshot wiring written but analysis unfinished. Retain the requirements and task detail below as historical context, not completion evidence.
+> Historical plan, reviewed 31 December 2026. The nine feature sprints supersede this combined dashboard plan. Analytics and Overview metrics have working baselines; minimum Profile audit (Sprint 6) is closed. Active work is Sprint 7 Hot Topics. The requirements/tasks below are historical context, not current sprint numbering or proof of full BRD/SRS completion.
 
 | Planning item | Detail |
 |---|---|

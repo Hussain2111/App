@@ -28,11 +28,11 @@ type ChatMessage struct {
 	Content string `json:"content"`
 }
 
-const defaultFreeModel = "nvidia/nemotron-3-ultra-550b-a55b:free"
+const defaultFreeModel = "nvidia/nemotron-3.5-lightning:free"
 
 var errFreeAIUnavailable = errors.New("Free AI is currently unavailable or its quota has been reached. Your message is still here. Try again later; Trellis will not switch to a paid model.")
 
-func askOpenRouter(message string, history []ChatMessage, accountContext string, transport http.RoundTripper) (string, error) {
+func askOpenRouter(message string, history []ChatMessage, accountContext string, transport http.RoundTripper, jsonOutput ...bool) (string, error) {
 	if strings.TrimSpace(message) == "" {
 		return "", fmt.Errorf("message cannot be empty")
 	}
@@ -54,7 +54,7 @@ func askOpenRouter(message string, history []ChatMessage, accountContext string,
 	messages = append(messages, history...)
 	messages = append(messages, ChatMessage{Role: "user", Content: message})
 
-	body, err := json.Marshal(map[string]any{
+	payload := map[string]any{
 		"model":      model,
 		"messages":   messages,
 		"max_tokens": 256,
@@ -63,7 +63,12 @@ func askOpenRouter(message string, history []ChatMessage, accountContext string,
 			"allow_fallbacks": false,
 			"max_price":       map[string]int{"prompt": 0, "completion": 0, "request": 0, "image": 0},
 		},
-	})
+	}
+	if len(jsonOutput) > 0 && jsonOutput[0] {
+		payload["response_format"] = map[string]string{"type": "json_object"}
+		payload["max_tokens"] = 512
+	}
+	body, err := json.Marshal(payload)
 	if err != nil {
 		return "", err
 	}
@@ -91,7 +96,8 @@ func askOpenRouter(message string, history []ChatMessage, accountContext string,
 
 	var result struct {
 		Choices []struct {
-			Message struct {
+			FinishReason string `json:"finish_reason"`
+			Message      struct {
 				Content string `json:"content"`
 			} `json:"message"`
 		} `json:"choices"`
@@ -101,6 +107,9 @@ func askOpenRouter(message string, history []ChatMessage, accountContext string,
 	}
 	if len(result.Choices) == 0 || strings.TrimSpace(result.Choices[0].Message.Content) == "" {
 		return "", fmt.Errorf("OpenRouter returned no answer text")
+	}
+	if result.Choices[0].FinishReason == "length" {
+		return "", fmt.Errorf("OpenRouter reply exceeded its output limit")
 	}
 	return result.Choices[0].Message.Content, nil
 }

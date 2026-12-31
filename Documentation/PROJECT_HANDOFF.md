@@ -1,5 +1,60 @@
 # Trellis Project Handoff
 
+## Current checkpoint - 31 December 2026
+
+- Sprints 1-5 have working baselines; Sprint 6 minimum Profile audit is closed by user instruction and supported by supplied live results. AI output remains experimental.
+- Audit includes profile/bio, caption patterns, Go-calculated counts/activity/rankings, one recommendation with a Go-supplied source excerpt, coverage/freshness and editable Chat prefill with no automatic sending. It samples up to 10 recent posts; images, videos and comment text are not analyzed. Older-post selection and follower-change observations remain open.
+- Current free model is nvidia/nemotron-3.5-lightning:free. Explicit :free validation, zero price caps and disabled fallbacks remain. JSON mode with a 512-token budget is used for the combined content/recommendation response; ordinary Chat/bio calls retain 256. AI failures preserve calculated data. Supporting excerpt selection guarantees source text presence, not the quality of advice.
+- User confirmed the audit-to-Chat handoff and a reply. Chat mixed biography/caption sources and repeated identical before/after text; AI-OUTPUT-QUALITY records this deferred issue. Discuss button/helper spacing is deferred UI polish.
+- VS Code F5 launcher uses forceful process-tree shutdown, bounded port-release retries and Ctrl+Break/Ctrl+C cleanup. Syntax/configuration and simulated lifecycle checks passed; live toolbar Stop/Restart remains unconfirmed. A normal terminal launcher is controlled by Ctrl+C, not the debug toolbar.
+- Active work: Sprint 7 Hot Topics; source feasibility and requirements reviewed, no live topic/news integration implemented. Sprint 8 Competitors and Sprint 9 real Overview opportunities remain unfinished. The 31 December deadline has arrived with the agreed MVP incomplete; no replacement date is agreed.
+- Next: establish a permitted free source path for relevant topics and official Instagram/Edits updates, retaining sources and publication/retrieval dates. Competitor-derived evidence depends on Sprint 8. Never label invented suggestions as measured trends. Keep publishing disabled.
+- This checkpoint packages current source, tests, launcher and documentation. Historical dated notes below retain earlier decisions and superseded states. Do not read older pending checks as a new requirement to redo confirmed work.
+
+## Development launcher controls - 31 December 2026
+
+Changed the all-services VS Code launch from polite to forceful process-tree termination, as Windows console services may survive polite shutdown. Added bounded port-release retries for Restart and Ctrl+Break handling in scripts/dev.cjs. No unrelated port-owning processes are killed. Syntax/configuration checks and simulated lifecycle checks passed for owned-tree cleanup, transient port conflicts and persistent conflicts. Actual Stop/Restart toolbar behavior requires the next user F5 launch; typing the launcher command in a normal terminal does not make it controlled by the debug toolbar. Stop manually launched instances once before using F5.
+
+## Sprint 6 minimum closeout / Sprint 7 start - 31 December 2026
+
+Closed the minimum Profile audit feature sprint at the user's explicit request. User-supplied live output confirms the profile/bio assessment, caption observations, Go-calculated counts and rankings, recommendation with source excerpt, and editable Chat context transfer followed by a user-initiated reply. Recent backend tests and Angular template checks passed; Chat tests covered prefill without automatic sending. This is a working experimental baseline, not final acceptance of every audit requirement. Relevant older-post selection and follower-change observations remain open.
+
+Recorded the Chat source-mixing / identical before-after example under AI-OUTPUT-QUALITY in BACKLOG.md. Do not spend the next sprint polishing it.
+
+Active work is now Sprint 7: Hot Topics. Requirements are BR-10/11 and DISC-01 through DISC-05 plus NEWS-01. Current page is still static/prototype: real attributable topic sources, saved/pass state, idea discussion/planning and official Instagram/Edits updates need implementation. First establish a permitted, free source path; generated ideas alone are not measured trends. Competitor-derived evidence remains dependent on Sprint 8 and must not be invented. No Hot Topics implementation was performed during this closeout. The 31 December target has arrived with Sprints 7-9 unfinished; no revised release date is agreed.
+
+## Recommendation evidence selection - 31 December 2026
+
+A live audit returned caption observations but failed its exact-copy quote check. Replaced model-copied quotes with a model-selected zero-based index into Go-provided source excerpts. Go validates the index and supplies the actual supporting excerpt (up to 240 Unicode characters) from the bio or a caption; the model cannot rewrite that evidence. JSON mode, zero-price restrictions and partial-result recovery remain. This guarantees source text presence, not recommendation quality; live usefulness still needs review.
+
+## Audit response repair - 30 December 2026
+
+Reproduced a labelled plain-text response despite a JSON prompt; strict decoding rejected it and both cards showed errors. The content/recommendation call now explicitly requests JSON mode and uses a 512-token limit; ordinary Chat/bio requests retain 256. Live representative JSON-mode request succeeded with reported cost 0. Free-only model validation, zero price caps and no fallbacks remain. Truncated replies are rejected, and exact supporting-quote checks remain. Once posts/profile are loaded, an AI error returns the calculated sample data plus a public AI error so counts/rankings stay visible and retry remains available; invalid quotes suppress the recommendation. Runtime verification with the creator's signed-in audit remains necessary.
+
+## Profile audit Chat connection - 30 December 2026
+
+Discuss with Chat now appears only for a loaded recommendation. It passes the recommendation, exact supporting quote, biography, caption observations and sample/date limits through Angular navigation state (not URL query parameters). Chat opens a new blank conversation with all context and a suggested question in the editable composer. Nothing is submitted until Send; normal per-user conversation storage starts after a successful reply. This uses the existing Chat request/storage flow. No backend or AI pricing changes were needed. A prefill that has not been sent is not saved and may be lost on browser reload. Live creator walkthrough remains pending.
+
+## Recommended improvement card - 30 December 2026
+
+The content assessment now also uses the signed-in account's saved biography and returns one recommendation plus an exact supporting quote in the same AI call. Go rejects empty findings and quotes absent from the supplied bio/captions. The quote check establishes text presence, not advice quality. The card displays the suggestion, quote, caption count and retrieval timestamp, with loading/error/unavailable states. No additional AI request or paid route was added. Live review remains pending; finding-specific Chat context remains unfinished.
+
+## Content assessment correction - 30 December 2026
+
+Go now calculates format counts (including unknown), caption availability, UTC monthly publication counts and the sample metric leaders. These appear separately from the caption description. The AI receives only nonempty caption strings, not post formats, dates or metrics, and is instructed not to count posts or infer sponsorship or unseen video contents. Empty/missing-caption samples skip AI. Relevant older history remains outside this sample.
+
+## Profile audit content observations - 28 December 2026
+
+The user confirmed bio assessment works. Added signed-in POST /profile/assess-content using the existing Chat retrieval of up to 10 recent posts, lifetime metrics, calculated rankings and mismatch notes. AI describes supported caption topics/style, formats/activity and performance observations. Empty samples skip AI. Go supplies actual sample count, publication range and retrieval time. Angular shows loading, error/retry, result and scope limits; assessment requests run only in the browser. Free-only restrictions remain unchanged.
+
+The separate Recommended improvement card and finding-specific Chat flow remain unfinished. Relevant older-post selection is not implemented. Live creator verification of content observations is pending.
+
+## OpenRouter repair — 28 December 2026
+
+The prior explicit free model returned HTTP 404 / Provider returned error in live checks despite remaining in the model catalogue. Switched the Go default and local OPENROUTER_MODEL to `nvidia/nemotron-3.5-lightning:free`. A live short biography assessment succeeded and OpenRouter reported cost 0. Explicit `:free` validation, zero prompt/completion/request/image price caps and disabled fallbacks remain unchanged. No paid fallback or automatic router was introduced. Restart Go to reload local configuration. This verifies one live request, not ongoing availability or answer quality.
+
+The user confirmed the profile snapshot displays correctly. Bio assessment now has a Go handler, proxy entry, Angular request and result/error display, plus server-side stage/timing/error logs. The provider replacement still needs confirmation through the signed-in audit page after restart. The remaining audit findings, content observations, evidence/freshness and finding-specific Chat flow remain unfinished. Earlier dated state below is historical.
+
 ## Current status — 19 December 2026
 
 This section takes precedence over dated historical notes below. Source: current local code review and earlier recorded user checks; no fresh application run, live API request or test suite was performed for this status update.
